@@ -484,7 +484,9 @@ function HistoryView({ paperWidth }: { paperWidth: PaperWidth }) {
             h.status === "OPEN" ? "Abierta" : fmtDateTime(h.closedAt),
             h.openedBy.name,
             h.closedBy?.name,
+            money(h.initialAmount),
             money(h.salesTotal),
+            money(h.expenses ?? 0),
             money(h.expectedCash),
             h.countedCash === null ? null : money(h.countedCash),
             h.difference === null ? null : money(h.difference),
@@ -506,7 +508,18 @@ function HistoryView({ paperWidth }: { paperWidth: PaperWidth }) {
                 </>
               ),
             },
+            { header: "Monto inicial", align: "right", className: "tabular-nums", cell: (h) => money(h.initialAmount) },
             { header: "Ventas", align: "right", className: "tabular-nums", cell: (h) => money(h.salesTotal) },
+            {
+              header: "Egresos",
+              align: "right",
+              className: "tabular-nums",
+              cell: (h) => (
+                <span className={cn((h.expenses ?? 0) > 0 && "text-destructive")}>
+                  {(h.expenses ?? 0) > 0 ? `−${money(h.expenses)}` : money(0)}
+                </span>
+              ),
+            },
             { header: "Esperado", align: "right", className: "tabular-nums", cell: (h) => money(h.expectedCash) },
             {
               header: "Contado",

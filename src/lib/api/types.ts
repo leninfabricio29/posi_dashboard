@@ -293,6 +293,8 @@ export interface CashRegisterListItem {
   closedBy: PersonRef | null;
   initialAmount: number;
   salesTotal: number;
+  incomes: number;
+  expenses: number;
   expectedCash: number;
   countedCash: number | null;
   difference: number | null;

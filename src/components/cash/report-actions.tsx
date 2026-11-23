@@ -59,9 +59,7 @@ export function CashReportActions({
       <Button variant="outline" size={size} onClick={() => run("pdf")} disabled={!!busy}>
         <Download /> {compact ? "PDF" : "Descargar PDF"}
       </Button>
-      <Button variant="outline" size={size} onClick={() => run("print")} disabled={!!busy}>
-        <PrinterIcon /> {compact ? "Imprimir" : "Imprimir PDF"}
-      </Button>
+     
       <Button variant="outline" size={size} onClick={() => run("bt")} disabled={!!busy}>
         <Bluetooth /> {compact ? "Térmica" : `Imprimir en térmica (${paperWidth} mm)`}
       </Button>
