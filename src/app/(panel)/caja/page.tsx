@@ -487,6 +487,7 @@ function HistoryView({ paperWidth }: { paperWidth: PaperWidth }) {
             h.closedBy?.name,
             money(h.initialAmount),
             money(h.salesTotal),
+            money(h.salesCash),
             money(h.expenses ?? 0),
             money(h.expectedCash),
             h.countedCash === null ? null : money(h.countedCash),
@@ -510,7 +511,27 @@ function HistoryView({ paperWidth }: { paperWidth: PaperWidth }) {
               ),
             },
             { header: "Monto inicial", align: "right", className: "tabular-nums", cell: (h) => money(h.initialAmount) },
-            { header: "Ventas", align: "right", className: "tabular-nums", cell: (h) => money(h.salesTotal) },
+            {
+              header: "Ventas efectivo",
+              align: "right",
+              className: "tabular-nums",
+              cell: (h) => (
+                <div className="leading-tight">
+                  <p>{money(h.salesCash)}</p>
+                  {h.salesTransfer > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      Total {money(h.salesTotal)} · Transf. {money(h.salesTransfer)}
+                    </p>
+                  )}
+                </div>
+              ),
+            },
+            {
+              header: "Ingresos",
+              align: "right",
+              className: "tabular-nums",
+              cell: (h) => ((h.incomes ?? 0) > 0 ? `+${money(h.incomes)}` : money(0)),
+            },
             {
               header: "Egresos",
               align: "right",
