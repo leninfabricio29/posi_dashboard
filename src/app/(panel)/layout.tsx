@@ -18,6 +18,8 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { RealtimeProvider } from "@/hooks/use-realtime";
 import { useRealtimeSync } from "@/hooks/use-realtime-sync";
 import { usePrintStation } from "@/hooks/use-print-station";
+import { useRestaurant } from "@/hooks/queries/use-restaurant";
+import { setBusinessDayStartHour } from "@/lib/business-day";
 import { canAccess } from "@/lib/nav";
 
 function initials(name: string) {
@@ -38,6 +40,10 @@ function PanelContent({ children, user, pathname }: { children: React.ReactNode;
   useRealtimeSync();
   // Estación de impresión (solo actúa si se activó en este navegador, en Impresoras)
   usePrintStation();
+  // Hora de corte del día operativo: las páginas calculan "hoy" con ella, por eso se espera a tenerla
+  const restaurant = useRestaurant();
+  if (restaurant.data) setBusinessDayStartHour(restaurant.data.businessDayStartHour);
+  const dayReady = !restaurant.isPending;
 
   // Keyboard shortcut: Ctrl+K / Cmd+K para abrir Command Palette
   React.useEffect(() => {
@@ -97,7 +103,11 @@ function PanelContent({ children, user, pathname }: { children: React.ReactNode;
           className="flex-1 space-y-6 overflow-y-auto p-6"
           role="main"
         >
-          {allowed ? (
+          {!dayReady ? (
+            <div className="flex justify-center py-10 text-muted-foreground">
+              <Loader2 className="size-6 animate-spin" aria-label="Cargando" />
+            </div>
+          ) : allowed ? (
             children
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 rounded-xl border p-10 text-center">

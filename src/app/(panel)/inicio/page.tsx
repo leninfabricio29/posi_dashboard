@@ -37,6 +37,7 @@ import { useCurrentCashRegister } from "@/hooks/queries/use-cash-register";
 import { useActiveOrders } from "@/hooks/queries/use-orders";
 import { useSalesReport } from "@/hooks/queries/use-reports";
 import { useTableMap } from "@/hooks/queries/use-tables";
+import { businessNow } from "@/lib/business-day";
 import { fmtLongDate, fmtTime, money, ymd } from "@/lib/format";
 import { orderPlace } from "@/lib/orders";
 import { cn } from "cn";
@@ -44,7 +45,9 @@ import { cn } from "cn";
 export default function InicioPage() {
   const { user } = useAuth();
   const router = useRouter();
-  const today = ymd(new Date());
+  // Jornada en curso (respeta la hora de corte del día operativo)
+  const businessDay = businessNow();
+  const today = ymd(businessDay);
 
   // TanStack Query hooks
   const { data: report, isLoading: reportLoading, error: reportError } = useSalesReport(today, today);
@@ -78,7 +81,7 @@ export default function InicioPage() {
     <>
       <PageHeader
         title={`Hola, ${user?.name?.split(" ")[0] ?? ""}`}
-        description={<span className="inline-block first-letter:uppercase">{fmtLongDate(new Date())}</span>}
+        description={<span className="inline-block first-letter:uppercase">{fmtLongDate(businessDay)}</span>}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" nativeButton={false} render={<Link href="/pedidos" />}>

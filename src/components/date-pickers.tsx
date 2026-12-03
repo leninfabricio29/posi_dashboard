@@ -9,6 +9,7 @@ import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { businessNow } from "@/lib/business-day";
 import { cn } from "@/lib/utils";
 
 export type { DateRange };
@@ -47,7 +48,7 @@ export function DatePicker({
               setOpen(false);
             }
           }}
-          disabled={{ after: new Date() }}
+          disabled={{ after: businessNow() }}
         />
       </PopoverContent>
     </Popover>
@@ -62,24 +63,24 @@ export interface RangePreset {
 const WEEK = { weekStartsOn: 1 as const };
 
 export const RANGE_PRESETS: RangePreset[] = [
-  { label: "Hoy", range: () => ({ from: new Date(), to: new Date() }) },
-  { label: "Esta semana", range: () => ({ from: startOfWeek(new Date(), WEEK), to: new Date() }) },
+  { label: "Hoy", range: () => ({ from: businessNow(), to: businessNow() }) },
+  { label: "Esta semana", range: () => ({ from: startOfWeek(businessNow(), WEEK), to: businessNow() }) },
   {
     label: "Semana pasada",
     range: () => {
-      const d = subWeeks(new Date(), 1);
+      const d = subWeeks(businessNow(), 1);
       return { from: startOfWeek(d, WEEK), to: endOfWeek(d, WEEK) };
     },
   },
-  { label: "Este mes", range: () => ({ from: startOfMonth(new Date()), to: new Date() }) },
+  { label: "Este mes", range: () => ({ from: startOfMonth(businessNow()), to: businessNow() }) },
   {
     label: "Mes pasado",
     range: () => {
-      const d = subDays(startOfMonth(new Date()), 1);
+      const d = subDays(startOfMonth(businessNow()), 1);
       return { from: startOfMonth(d), to: endOfMonth(d) };
     },
   },
-  { label: "Últimos 30 días", range: () => ({ from: subDays(new Date(), 29), to: new Date() }) },
+  { label: "Últimos 30 días", range: () => ({ from: subDays(businessNow(), 29), to: businessNow() }) },
 ];
 
 export function DateRangePicker({
@@ -140,7 +141,7 @@ export function DateRangePicker({
                 defaultMonth={value.from}
                 selected={draft}
                 onSelect={setDraft}
-                disabled={{ after: new Date() }}
+                disabled={{ after: businessNow() }}
               />
               <div className="flex justify-end gap-2 border-t p-2">
                 <Button variant="ghost" size="sm" onClick={() => setOpen(false)}>

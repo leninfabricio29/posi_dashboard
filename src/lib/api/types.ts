@@ -33,6 +33,8 @@ export interface Restaurant {
   phone: string | null;
   taxRate: number;
   pricesIncludeTax: boolean;
+  /** Hora (0-12) en que empieza el día operativo. 0 = día calendario. */
+  businessDayStartHour: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -44,6 +46,7 @@ export interface UpdateRestaurantInput {
   phone?: string;
   taxRate?: number;
   pricesIncludeTax?: boolean;
+  businessDayStartHour?: number;
 }
 
 // ---------- Usuarios ----------

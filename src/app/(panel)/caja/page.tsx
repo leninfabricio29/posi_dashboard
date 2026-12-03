@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { subDays } from "date-fns";
+import { businessNow } from "@/lib/business-day";
 import { ArrowDownCircle, ArrowUpCircle, Banknote, Landmark, Lock, Receipt, Wallet } from "lucide-react";
 import { toast } from "@/lib/toast";
 import { CloseRegisterDialog } from "@/components/cash/close-register-dialog";
@@ -463,7 +464,7 @@ function MovementDialog({
 }
 
 function HistoryView({ paperWidth }: { paperWidth: PaperWidth }) {
-  const [range, setRange] = React.useState(() => ({ from: subDays(new Date(), 29), to: new Date() }));
+  const [range, setRange] = React.useState(() => ({ from: subDays(businessNow(), 29), to: businessNow() }));
   const history = useAsync(() => cashApi.history({ from: ymd(range.from), to: ymd(range.to) }), [range]);
 
   return (

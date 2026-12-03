@@ -15,6 +15,9 @@ import { restaurantApi } from "@/lib/api/restaurant";
 import type { Restaurant } from "@/lib/api/types";
 import { parseAmount } from "@/lib/format";
 import { invalidateRestaurantCache } from "@/lib/printing/auto";
+import { useQueryClient } from "@tanstack/react-query";
+import { restaurantKeys } from "@/hooks/queries/use-restaurant";
+import { MAX_BUSINESS_DAY_START_HOUR, setBusinessDayStartHour } from "@/lib/business-day";
 
 export default function ConfiguracionPage() {
   const restaurant = useAsync(() => restaurantApi.get(), []);
@@ -39,7 +42,9 @@ function RestaurantForm({ initial, onSaved }: { initial: Restaurant; onSaved: (r
   const [phone, setPhone] = React.useState(initial.phone ?? "");
   const [taxRate, setTaxRate] = React.useState(String(initial.taxRate));
   const [pricesIncludeTax, setPricesIncludeTax] = React.useState(initial.pricesIncludeTax);
+  const [dayStart, setDayStart] = React.useState(String(initial.businessDayStartHour ?? 0));
   const [saving, setSaving] = React.useState(false);
+  const queryClient = useQueryClient();
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -47,6 +52,10 @@ function RestaurantForm({ initial, onSaved }: { initial: Restaurant; onSaved: (r
     if (!name.trim()) return toast.error("El nombre es obligatorio");
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) return toast.error("La tasa de IVA debe estar entre 0 y 100");
     if (ruc.trim() && !/^\d{13}$/.test(ruc.trim())) return toast.error("El RUC debe tener 13 dígitos");
+    const hour = Number(dayStart);
+    if (!Number.isInteger(hour) || hour < 0 || hour > MAX_BUSINESS_DAY_START_HOUR) {
+      return toast.error(`La hora de corte debe ser un número entero entre 0 y ${MAX_BUSINESS_DAY_START_HOUR}`);
+    }
     setSaving(true);
     try {
       const saved = await restaurantApi.update({
@@ -56,8 +65,11 @@ function RestaurantForm({ initial, onSaved }: { initial: Restaurant; onSaved: (r
         phone: phone.trim(),
         taxRate: rate,
         pricesIncludeTax,
+        businessDayStartHour: hour,
       });
       invalidateRestaurantCache();
+      setBusinessDayStartHour(saved.businessDayStartHour);
+      queryClient.invalidateQueries({ queryKey: restaurantKeys.all });
       onSaved(saved);
       toast.success("Configuración guardada");
     } catch (err) {
@@ -123,6 +135,36 @@ function RestaurantForm({ initial, onSaved }: { initial: Restaurant; onSaved: (r
               </p>
             </div>
             <Switch id="rIncludes" checked={pricesIncludeTax} onCheckedChange={setPricesIncludeTax} />
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Jornada</CardTitle>
+          <CardDescription>
+            Para locales que cierran después de medianoche. Las ventas y pedidos antes de esta hora cuentan para el
+            día anterior en el inicio, pedidos, caja y reportes.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="rDayStart">El día empieza a las (hora, 0–{MAX_BUSINESS_DAY_START_HOUR})</Label>
+            <Input
+              id="rDayStart"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={MAX_BUSINESS_DAY_START_HOUR}
+              step={1}
+              className="w-32"
+              value={dayStart}
+              onChange={(e) => setDayStart(e.target.value)}
+            />
+            <p className="text-xs text-muted-foreground">
+              {Number(dayStart) > 0
+                ? `Ej.: una venta a la ${Math.max(0, Number(dayStart) - 1)}:30 del jueves cuenta como venta del miércoles.`
+                : "0 = día calendario (de 00:00 a 23:59)."}
+            </p>
           </div>
         </CardContent>
       </Card>

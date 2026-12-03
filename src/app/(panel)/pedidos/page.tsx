@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { businessNow } from "@/lib/business-day";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle, Plus, RefreshCw } from "lucide-react";
@@ -49,7 +50,7 @@ function PedidosContent() {
   const cashOpen = !!cash.data?.register;
 
   const [tab, setTab] = React.useState<string>("activos");
-  const [historyDate, setHistoryDate] = React.useState(() => new Date());
+  const [historyDate, setHistoryDate] = React.useState(() => businessNow());
   const [historyStatus, setHistoryStatus] = React.useState<string>("ALL");
   const history = useAsync(
     () =>

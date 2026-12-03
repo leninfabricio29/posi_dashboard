@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { businessNow } from "@/lib/business-day";
 import { startOfWeek } from "date-fns";
 import { ArrowUpFromLine, Banknote, FileDown, Landmark, Receipt, ShoppingBag } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -47,7 +48,10 @@ function ChartTooltip({
 
 export default function ReportesPage() {
   const { user } = useAuth();
-  const [range, setRange] = React.useState(() => ({ from: startOfWeek(new Date(), { weekStartsOn: 1 }), to: new Date() }));
+  const [range, setRange] = React.useState(() => {
+    const now = businessNow();
+    return { from: startOfWeek(now, { weekStartsOn: 1 }), to: now };
+  });
   const from = ymd(range.from);
   const to = ymd(range.to);
   const report = useAsync(() => reportsApi.sales(from, to), [from, to]);
