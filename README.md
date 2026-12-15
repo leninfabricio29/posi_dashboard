@@ -8,12 +8,15 @@ El contrato con el backend (`api_posi`) está en [`docs/API_CONTRACT.md`](docs/A
 ## Cómo levantar
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:3000
 npm run build && npm start   # producción
 npm run lint
 npx tsc --noEmit
 ```
+
+> **Después de cada `git pull` ejecuta `npm ci`**: instala las versiones con correcciones de seguridad
+> (Next 15.5.29 o superior). Pasos de despliegue en [`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 Requiere la API corriendo (por defecto en `http://localhost:4010`). Si la API no responde, cada vista muestra su estado de error con “Reintentar”.
 
